@@ -18,12 +18,23 @@ import sys
 WORD = "Bossplainer"
 
 
+def _validate(word: str) -> None:
+    """The gate only accepts 1-30 characters, a single word, not blank."""
+    if not (1 <= len(word) <= 30):
+        raise ValueError("entry word must be 1-30 characters")
+    if len(word.split()) != 1 or word.strip() != word:
+        raise ValueError("entry must be exactly one word")
+
+
 def main() -> int:
+    _validate(WORD)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
+    tmp_path = path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(WORD)
+    os.replace(tmp_path, path)
     return 0
 
 
